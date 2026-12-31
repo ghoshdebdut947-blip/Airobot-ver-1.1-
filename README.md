@@ -1,107 +1,50 @@
-# Version 2 Partition Table
+# 产品相关介绍网址
+# 征辰科技 AI camera + 4G
 
-This version introduces significant improvements over v1 by adding an `assets` partition to support network-loadable content and optimizing partition layouts for different flash sizes.
+## 简介
+征辰科技 AI camera是小智AI的魔改项目，做了大量创新和优化。
 
-## Key Changes from v1
+## 合并版
+合并版代码在小智AI主项目中维护，跟随主项目的一起版本更新，便于用户自行扩展和第三方固件扩展。支持语音唤醒、语音打断、OTA等功能。
 
-### Major Improvements
-1. **Added Assets Partition**: New `assets` partition for network-loadable content
-2. **Replaced Model Partition**: The old `model` partition (960KB) is replaced with a larger `assets` partition
-3. **Optimized App Partitions**: Reduced application partition sizes to accommodate assets
-4. **Enhanced Flexibility**: Support for dynamic content updates without reflashing
+## 魔改版
+魔改版由于底层改动太大，代码单独维护，定期合并主项目代码。
 
-### Assets Partition Features
-The `assets` partition stores:
-- **Wake word models**: Customizable wake word models that can be loaded from the network
-- **Theme files**: Complete theming system including:
-  - Fonts (text and icon fonts)
-  - Audio effects and sound files
-  - Background images and UI elements
-  - Custom emoji packs
-  - Language configuration files
-- **Dynamic Content**: All content can be updated over-the-air via HTTP downloads
+https://e.tb.cn/h.6Gl2LC7rsrswQZp?tk=qFuaV9hzh0k CZ356
+```
+【淘宝】 「小智AI带摄像头支持识物双麦克风打断 ESP32S3N16R8开发板表情包」
+https://e.tb.cn/h.hBc8Gcx9cUluJJO?tk=YW5C4LPixKg
 
-## Partition Layout Comparison
 
-### v1 Layout (16MB)
-- `nvs`: 16KB (non-volatile storage)
-- `otadata`: 8KB (OTA data)
-- `phy_init`: 4KB (PHY initialization data)
-- `model`: 960KB (model storage - fixed content)
-- `ota_0`: 6MB (application partition 0)
-- `ota_1`: 6MB (application partition 1)
 
-### v2 Layout (16MB)
-- `nvs`: 16KB (non-volatile storage)
-- `otadata`: 8KB (OTA data)
-- `phy_init`: 4KB (PHY initialization data)
-- `ota_0`: 4MB (application partition 0)
-- `ota_1`: 4MB (application partition 1)
-- `assets`: 8MB (network-loadable assets)
+## 配置、编译命令
 
-## Available Configurations
+由于此项目需要配置较多的 sdkconfig 选项，推荐使用编译脚本编译。
 
-### 8MB Flash Devices (`8m.csv`)
-- `nvs`: 16KB
-- `otadata`: 8KB
-- `phy_init`: 4KB
-- `ota_0`: 3MB
-- `ota_1`: 3MB
-- `assets`: 2MB
+**编译**
 
-### 16MB Flash Devices (`16m.csv`) - Standard
-- `nvs`: 16KB
-- `otadata`: 8KB
-- `phy_init`: 4KB
-- `ota_0`: 4MB
-- `ota_1`: 4MB
-- `assets`: 8MB
+```bash
+python ./scripts/build.py zhengchen-cam-ml307
+```
 
-### 16MB Flash Devices (`16m_c3.csv`) - ESP32-C3 Optimized
-- `nvs`: 16KB
-- `otadata`: 8KB
-- `phy_init`: 4KB
-- `ota_0`: 4MB
-- `ota_1`: 4MB
-- `assets`: 4MB (4000K - limited by available mmap pages)
+如需手动编译，请参考 `zhengchen-cam-ml307/config.json` 修改 menuconfig 对应选项。
 
-### 32MB Flash Devices (`32m.csv`)
-- `nvsfactory`: 200KB
-- `nvs`: 840KB
-- `otadata`: 8KB
-- `phy_init`: 4KB
-- `ota_0`: 4MB
-- `ota_1`: 4MB
-- `assets`: 16MB
+**烧录**
 
-## Benefits
+```bash
+idf.py flash
 
-1. **Dynamic Content Management**: Users can download and update wake word models, themes, and other assets without reflashing the device
-2. **Reduced App Size**: Application partitions are optimized, allowing more space for dynamic content
-3. **Enhanced Customization**: Support for custom themes, wake words, and language packs enhances user experience
-4. **Network Flexibility**: Assets can be updated independently of the main application firmware
-5. **Better Resource Utilization**: Efficient use of flash memory with configurable asset storage
-6. **OTA Asset Updates**: Assets can be updated over-the-air via HTTP downloads
 
-## Technical Details
+```
 
-- **Partition Type**: Assets partition uses `spiffs` subtype for SPIFFS filesystem compatibility
-- **Memory Mapping**: Assets are memory-mapped for efficient access during runtime
-- **Checksum Validation**: Built-in integrity checking ensures asset data validity
-- **Progressive Download**: Assets can be downloaded progressively with progress tracking
-- **Fallback Support**: Graceful fallback to default assets if network updates fail
-
-## Migration from v1
-
-When upgrading from v1 to v2:
-1. **Backup Important Data**: Ensure any important data in the old `model` partition is backed up
-2. **Flash New Partition Table**: Use the appropriate v2 partition table for your flash size
-3. **Download Assets**: The device will automatically download required assets on first boot
-4. **Verify Functionality**: Ensure all features work correctly with the new partition layout
-
-## Usage Notes
-
-- The `assets` partition size varies by configuration to optimize for different flash sizes
-- ESP32-C3 devices use a smaller assets partition (4MB) due to limited available mmap pages in the system
-- 32MB devices get the largest assets partition (16MB) for maximum content storage
-- All partition tables maintain proper alignment for optimal flash performance 
+MCP Tool：
+self.get_device_status
+self.audio_speaker.set_volume
+self.screen.set_brightness
+self.screen.set_theme
+self.gif.set_gif_mode
+self.display.set_mode
+self.camera.take_photo       
+self.AEC.set_mode
+self.AEC.get_mode
+self.res.esp_restart
